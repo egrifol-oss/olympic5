@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Olympic Games Comparison - Interactive Quiz</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f0f4f8; padding: 20px; display: flex; flex-direction: column; align-items: center; }
+        h2 { color: #2c3e50; margin-bottom: 5px; }
+        p { color: #555; margin-bottom: 20px; }
+        
+        table { border-collapse: collapse; width: 90%; max-width: 1000px; background: white; margin-bottom: 25px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); border-radius: 8px; overflow: hidden; }
+        th, td { border: 1px solid #d1d8e0; padding: 12px; text-align: center; }
+        th { background-color: #2980b9; color: white; text-transform: uppercase; letter-spacing: 1px; }
+        .feature-col { background-color: #f8f9fa; font-weight: bold; width: 120px; color: #34495e; }
+        
+        .drop-zone { min-height: 80px; border: 2px dashed #bdc3c7; border-radius: 6px; display: flex; align-items: center; justify-content: center; background-color: #fafafa; transition: all 0.3s; }
+        .drop-zone.over { background-color: #ebf5fb; border-color: #3498db; }
+
+        .answer-bank { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; max-width: 1000px; padding: 20px; background: #fff; border: 1px solid #d1d8e0; border-radius: 10px; min-height: 100px; }
+        .draggable { background-color: #fff; border: 2px solid #3498db; padding: 10px 15px; cursor: grab; border-radius: 20px; font-size: 0.9em; user-select: none; transition: all 0.2s; box-shadow: 0 2px 4px rgba(0,0,0,0.1); color: #2c3e50; }
+        .draggable:active { cursor: grabbing; }
+        .draggable.dragging { opacity: 0.4; transform: scale(0.9); }
+
+        .controls { margin-top: 30px; display: flex; gap: 20px; align-items: center; }
+        button { padding: 12px 25px; font-size: 1rem; cursor: pointer; border: none; border-radius: 5px; transition: background 0.3s; font-weight: bold; }
+        .btn-check { background-color: #27ae60; color: white; }
+        .btn-check:hover { background-color: #219150; }
+        .btn-reset { background-color: #95a5a6; color: white; }
+        
+        .correct { border-color: #27ae60 !important; background-color: #d4edda !important; color: #155724 !important; }
+        .incorrect { border-color: #e74c3c !important; background-color: #f8d7da !important; color: #721c24 !important; }
+        #score { font-weight: bold; font-size: 1.2rem; color: #2c3e50; }
+    </style>
+</head>
+<body>
+
+    <h2>Ancient vs Modern Olympic Games</h2>
+    <p>Drag each fact to its correct place. Press "Check Answers" when you're finished!</p>
+
+    <table>
+        <thead>
+            <tr>
+                <th class="feature-col">Feature</th>
+                <th>Ancient Olympic Games</th>
+                <th>Modern Olympic Games</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td class="feature-col">When?</td>
+                <td class="drop-zone" data-correct="ancient-when"></td>
+                <td class="drop-zone" data-correct="modern-when"></td>
+            </tr>
+            <tr>
+                <td class="feature-col">Where?</td>
+                <td class="drop-zone" data-correct="ancient-where"></td>
+                <td class="drop-zone" data-correct="modern-where"></td>
+            </tr>
+            <tr>
+                <td class="feature-col">Who?</td>
+                <td class="drop-zone" data-correct="ancient-who"></td>
+                <td class="drop-zone" data-correct="modern-who"></td>
+            </tr>
+            <tr>
+                <td class="feature-col">How?</td>
+                <td class="drop-zone" data-correct="ancient-how"></td>
+                <td class="drop-zone" data-correct="modern-how"></td>
+            </tr>
+            <tr>
+                <td class="feature-col">Prize?</td>
+                <td class="drop-zone" data-correct="ancient-prize"></td>
+                <td class="drop-zone" data-correct="modern-prize"></td>
+            </tr>
+        </tbody>
+    </table>
+
+    <div class="answer-bank" id="bank">
+        <div class="draggable" draggable="true" id="modern-where">Different cities around the world</div>
+        <div class="draggable" draggable="true" id="ancient-when">Every 4 years, starting in 776 BC</div>
+        <div class="draggable" draggable="true" id="modern-who">Athletes from all countries (men and women)</div>
+        <div class="draggable" draggable="true" id="ancient-prize">An olive wreath (crown of leaves)</div>
+        <div class="draggable" draggable="true" id="modern-when">Every 4 years, starting in 1896</div>
+        <div class="draggable" draggable="true" id="ancient-where">Olympia, Greece</div>
+        <div class="draggable" draggable="true" id="modern-prize">Gold, silver, and bronze medals</div>
+        <div class="draggable" draggable="true" id="ancient-who">Only free Greek men (no women allowed)</div>
+        <div class="draggable" draggable="true" id="ancient-how">Few sports: running, wrestling, and chariot racing</div>
+        <div class="draggable" draggable="true" id="modern-how">More than 40 sports (swimming, cycling, etc.)</div>
+    </div>
+
+    <div class="controls">
+        <button class="btn-check" onclick="checkAnswers()">Check Answers</button>
+        <button class="btn-reset" onclick="window.location.reload()">Reset Game</button>
+        <div id="score"></div>
+    </div>
+
+    <script>
+        const draggables = document.querySelectorAll('.draggable');
+        const dropZones = document.querySelectorAll('.drop-zone');
+        const bank = document.getElementById('bank');
+
+        draggables.forEach(draggable => {
+            draggable.addEventListener('dragstart', () => draggable.classList.add('dragging'));
+            draggable.addEventListener('dragend', () => draggable.classList.remove('dragging'));
+        });
+
+        dropZones.forEach(zone => {
+            zone.addEventListener('dragover', e => {
+                e.preventDefault();
+                zone.classList.add('over');
+            });
+
+            zone.addEventListener('dragleave', () => zone.classList.remove('over'));
+
+            zone.addEventListener('drop', e => {
+                e.preventDefault();
+                zone.classList.remove('over');
+                const draggable = document.querySelector('.dragging');
+                if (zone.children.length === 0) {
+                    zone.appendChild(draggable);
+                }
+            });
+        });
+
+        // Allow returning items to the bank
+        bank.addEventListener('dragover', e => e.preventDefault());
+        bank.addEventListener('drop', e => {
+            const draggable = document.querySelector('.dragging');
+            bank.appendChild(draggable);
+            draggable.classList.remove('correct', 'incorrect');
+        });
+
+        function checkAnswers() {
+            let correctCount = 0;
+            const zones = document.querySelectorAll('.drop-zone');
+            
+            zones.forEach(zone => {
+                const child = zone.firstElementChild;
+                if (child) {
+                    if (child.id === zone.dataset.correct) {
+                        child.classList.add('correct');
+                        child.classList.remove('incorrect');
+                        correctCount++;
+                    } else {
+                        child.classList.add('incorrect');
+                        child.classList.remove('correct');
+                    }
+                }
+            });
+
+            document.getElementById('score').innerText = `Score: ${correctCount} / 10`;
+            if(correctCount === 10) {
+                alert("Excellent! You know your Olympic history!");
+            }
+        }
+    </script>
+</body>
+</html>
